@@ -14,8 +14,8 @@
     "hardhat-plugin"
   ],
   "files": [
-    "dist/src/",
-    "src/",
+    "dist",
+    "src",
     "LICENSE",
     "README.md"
   ],
