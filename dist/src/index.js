@@ -3,7 +3,20 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getHomeConfigDir = exports.getDefaultHomeLocalNetworksConfigPath = exports.readLocalNetworksConfig = exports.readHomeNetworksConfig = void 0;
+exports.getHomeConfigDir = exports.getDefaultHomeLocalNetworksConfigPath = exports.readLocalNetworksConfig = exports.readHomeNetworksConfig = exports.applyLocalNetworksConfig = void 0;
+// Synchronized with the published npm tarball of
+// @keep-network/hardhat-local-networks-config 0.1.0-pre.4
+// (sha1 cc0c8ac1f5e30f33378e7451f696ab17d504ab86) — the only reliable source
+// of truth for what consumers actually ran; upstream git history diverges from
+// the published artifact. Copyright (c) 2019 Nomic Labs LLC. Licensed under
+// MIT — see ./LICENSE.
+//
+// Deliberate local deviations from the published tarball — only these two:
+//  (a) the local-only merge path now includes the home (~/.hardhat/networks.json)
+//      per-network override; upstream silently dropped it when a network was
+//      declared in BOTH the project-local and home configs;
+//  (b) the extendConfig callback is named and exported (applyLocalNetworksConfig)
+//      so consumer regression tests can exercise the merge logic directly.
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const os_1 = require("os");
@@ -14,7 +27,7 @@ const utils_1 = require("./utils");
 require("./type-extensions");
 const HARDHAT_CONFIG_DIR = '.hardhat';
 const HARDHAT_NETWORK_CONFIG_FILE = 'networks.json';
-(0, config_1.extendConfig)((hardhatConfig, userConfig) => {
+function applyLocalNetworksConfig(hardhatConfig, userConfig) {
     const homeLocalNetworksConfig = readHomeNetworksConfig();
     const localNetworksConfig = readLocalNetworksConfig(hardhatConfig, userConfig);
     const userNetworkConfigs = userConfig.networks || [];
@@ -33,6 +46,7 @@ const HARDHAT_NETWORK_CONFIG_FILE = 'networks.json';
             hardhatConfig.networks[networkName] = deepmerge_1.default.all([
                 hardhatConfig.networks[networkName] || {},
                 homeLocalNetworksConfig.defaultConfig,
+                homeLocalNetworksConfig.networks[networkName] || {},
                 localNetworksConfig.defaultConfig,
                 localNetworkConfig,
             ]);
@@ -48,7 +62,9 @@ const HARDHAT_NETWORK_CONFIG_FILE = 'networks.json';
             ]);
         }
     });
-});
+}
+exports.applyLocalNetworksConfig = applyLocalNetworksConfig;
+(0, config_1.extendConfig)(applyLocalNetworksConfig);
 function readHomeNetworksConfig() {
     const configPath = getDefaultHomeLocalNetworksConfigPath();
     const networksConfig = fs_1.default.existsSync(configPath) ? require(configPath) : {};

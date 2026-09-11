@@ -8,6 +8,7 @@ interface LocalNetworksConfigInternal extends LocalNetworksConfig {
     networks: NetworksUserConfig;
     defaultConfig: NetworkUserConfig;
 }
+export declare function applyLocalNetworksConfig(hardhatConfig: HardhatConfig, userConfig: HardhatUserConfig): void;
 export declare function readHomeNetworksConfig(): LocalNetworksConfigInternal;
 export declare function readLocalNetworksConfig(hardhatConfig: HardhatConfig, userConfig: HardhatUserConfig): LocalNetworksConfigInternal;
 export declare function getDefaultHomeLocalNetworksConfigPath(): string;
