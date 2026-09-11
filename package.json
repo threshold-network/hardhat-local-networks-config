@@ -53,5 +53,6 @@
   "dependencies": {
     "deepmerge": "^4.2.2",
     "untildify": "^4.0.0"
-  }
+  },
+  "packageManager": "yarn@1.22.19"
 }
