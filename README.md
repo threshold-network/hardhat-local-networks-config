@@ -31,8 +31,11 @@ const config: HardhatUserConfig = {
 }
 ```
 
-If omitted, the plugin reads `~/.hardhat/networks.json`. Both JS/TS and JSON
-formats are supported.
+The home file, `~/.hardhat/networks.json`, is always read if it exists -
+it isn't a fallback for `localNetworksConfig`, and setting one doesn't
+disable the other. `localNetworksConfig` adds a second, project-local
+file that merges on top of it. Both JS/TS and JSON formats are supported
+for either file.
 
 ## Usage
 
