@@ -5,6 +5,72 @@ from a project-local file and/or a `~/.hardhat/networks.json` file in the
 developer's home directory, without committing per-developer network
 settings (RPC URLs, private keys) to the repository.
 
+## Installation
+
+Add a git dependency in `package.json` (this package is not published to
+the npm registry):
+
+```json
+"@keep-network/hardhat-local-networks-config": "github:threshold-network/hardhat-local-networks-config#<commit-sha>"
+```
+
+Then, in `hardhat.config.ts` (or `.js`):
+
+```ts
+import "@keep-network/hardhat-local-networks-config"
+```
+
+## Configuration
+
+This plugin extends `HardhatUserConfig` with an optional `localNetworksConfig`
+field naming the local config file to load:
+
+```ts
+const config: HardhatUserConfig = {
+  localNetworksConfig: "~/.hardhat/networks.ts",
+}
+```
+
+If omitted, the plugin reads `~/.hardhat/networks.json`. Both JS/TS and JSON
+formats are supported.
+
+## Usage
+
+The local config file (`localNetworksConfig`, project-specific) and the home
+file (`~/.hardhat/networks.json`, machine-wide) both support this shape; any
+other field is ignored:
+
+```ts
+export interface LocalNetworksConfig {
+  networks?: NetworksUserConfig
+  defaultConfig?: NetworkUserConfig
+}
+```
+
+`NetworksUserConfig`/`NetworkUserConfig` are Hardhat's own base types. Example:
+
+```json
+{
+  "networks": {
+    "sepolia": {
+      "accounts": ["0x12..56"],
+      "url": "https://sepolia.infura.io/v3/<API_KEY>"
+    }
+  },
+  "defaultConfig": {
+    "gasPrice": "auto"
+  }
+}
+```
+
+For a network declared in the project's own `hardhat.config.ts`, fields merge
+with this priority (highest wins): local config's per-network entry, then the
+project's own config, then the home file's per-network entry, then the home
+file's `defaultConfig`. For a network declared *only* in the local config
+file (not in the project's own `hardhat.config.ts` at all), the home file's
+per-network entry still applies (see "Deliberate deviation" below) beneath
+the local config's own per-network entry and `defaultConfig`.
+
 ## Why this fork exists
 
 This plugin was originally [`hardhat-local-networks-config-plugin`](https://github.com/facuspagnuolo/hardhat-local-networks-config-plugin)
