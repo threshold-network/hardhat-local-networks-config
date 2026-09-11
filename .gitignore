@@ -60,3 +60,7 @@ typings/
 
 # next.js build output
 .next
+
+# Yarn Berry (nodeLinker: node-modules) local cache/state - not portable
+.yarn/
+.pnp.*

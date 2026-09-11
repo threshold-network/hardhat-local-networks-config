@@ -1,0 +1,8 @@
+{
+  "defaultConfig": {},
+  "networks": {
+    "shouldBeCopiedFromLocalConfig": {
+      "w": "from-home-only"
+    }
+  }
+}

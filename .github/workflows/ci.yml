@@ -11,13 +11,11 @@ jobs:
         with:
           node-version: "20.x"
           cache: yarn
-      # The legacy mocha suite (node 10-14 matrix) tested the pre-sync plugin
-      # behavior and fails against the synchronized 0.1.0-pre.4 source; the
-      # build is the gate here. Behavioral guarantees for consumers live in
-      # the consuming repos' regression suites.
       - name: Install dependencies
         run: |
           corepack enable
-          yarn install --frozen-lockfile
+          yarn install --immutable
       - name: Build
         run: yarn build
+      - name: Test
+        run: yarn test

@@ -1,19 +1,17 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
+    "target": "es2019",
     "module": "commonjs",
+    "lib": ["es2019"],
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "outDir": "./dist",
+    "outDir": "dist",
+    "rootDir": ".",
     "strict": true,
-    "rootDirs": ["./src", "./test"],
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
-  // "files": [], // Any Hardhat plugin's main .d.ts has to be added here
-  "exclude": ["dist", "node_modules"],
-  "include": [
-    "./test",
-    "./src"    
-  ]
+  "include": ["src", "test"]
 }

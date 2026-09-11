@@ -1,101 +1,67 @@
-[![hardhat](https://hardhat.org/buidler-plugin-badge.svg?1)](https://hardhat.org)
-[![CI Status](https://github.com/facuspagnuolo/hardhat-local-networks-config-plugin/workflows/CI/badge.svg)](https://github.com/facuspagnuolo/hardhat-local-networks-config-plugin/actions)
+# @keep-network/hardhat-local-networks-config
 
-# hardhat-local-networks-config-plugin
+A Hardhat plugin that lets a project's `networks` configuration be extended
+from a project-local file and/or a `~/.hardhat/networks.json` file in the
+developer's home directory, without committing per-developer network
+settings (RPC URLs, private keys) to the repository.
 
-Allow loading network configs for Hardhat projects from external file.
+## Why this fork exists
 
-## What
+This plugin was originally [`hardhat-local-networks-config-plugin`](https://github.com/facuspagnuolo/hardhat-local-networks-config-plugin)
+by Facu Spagnuolo, forked to [`keep-network/hardhat-local-networks-config`](https://github.com/keep-network/hardhat-local-networks-config).
+Both repositories went unmaintained: no commits since 2022-03-15, no
+releases since `0.1.0-pre.4`, and neither repository's default branch
+actually contains the source that was published to npm — the real source
+only ever existed on an unmerged `load-path-update` branch, and even that
+differs slightly from the published tarball.
 
-This plugin allows you to specify a local configuration file to populate the Hardhat's networks config.
-This means users can keep critical information stored locally without risking it to the project's devs or users.
-For example, you can keep your providers keys or private keys in a secured directory without exposing them.
+`threshold-network/keep-core` depended on the last two published
+pre-release versions (`0.1.0-pre.0` and `0.1.0-pre.4`) from its two Solidity
+packages (`random-beacon` and `ecdsa` respectively). This fork restores it
+as a normal, maintained dependency instead of two consumers each vendoring
+a private copy of frozen upstream code.
 
-## Installation
+## Provenance of `src/`
 
-Install dependency from NPM:
+Recovered directly from the published npm tarball for `0.1.0-pre.4`
+(sha1 `cc0c8ac1f5e30f33378e7451f696ab17d504ab86`) — the only reliable
+source of truth for what consumers actually ran, since neither
+`facuspagnuolo/hardhat-local-networks-config-plugin` nor
+`keep-network/hardhat-local-networks-config`'s default branch ever
+matched what was published. `0.1.0-pre.0` (the version `random-beacon`
+had pinned) predates this file's `type-extensions.ts` split and the
+explicit `import "./type-extensions"` in `index.ts` — it shipped only a
+hand-written `src/type-extensions.d.ts` augmenting `hardhat/types` rather
+than `hardhat/types/config`. That's a source-shape difference between
+the two originally-pinned versions, not a behavioral one: a `declare
+module` augmentation has no runtime footprint beyond the side-effect
+import itself, which both consuming packages' live `hre.config.networks`
+verification already exercised successfully.
 
-```bash
-npm install hardhat-local-networks-config-plugin hardhat
-```
+## Deliberate deviation from the published tarball
 
-And add the following statement to your `hardhat.config.js`:
+The published 0.1.0-pre.4 plugin has a latent bug: when a network is
+declared only in the project-local config file (not in the consuming
+project's own `hardhat.config.ts`), the merge for that network omits the
+home file's (`~/.hardhat/networks.json`) per-network override entirely -
+any field set only there is silently dropped. Fixed here (see `index.ts`'s
+header for the exact change); a field the local file also sets still wins
+(it's later in the merge order, matching the plugin's other merge
+branches - this is intentional, not something the fix changes). Covered
+by a regression test in `test/project.test.ts` that fails without the
+fix. `extendConfig`'s callback is also named and exported as
+`applyLocalNetworksConfig` so that regression test (and any consumer's
+own tests) can exercise the merge logic directly.
 
-```js
-require('hardhat-local-networks-config-plugin')
-```
+This is behaviorally inert for both current `threshold-network/keep-core`
+consumers as of this writing: neither `ecdsa` nor `random-beacon` sets
+`localNetworksConfig` in its committed `hardhat.config.ts` (the option is
+present but commented out in both), so the affected merge branch never
+runs for either today. Confirmed via a live `hre.config.networks` diff
+against both consumers' actual configs before and after switching from
+the vendored copy to this package - byte-identical modulo Hardhat's own
+per-run `initialDate` timestamp.
 
-Or, if you are using TypeScript, add this to your hardhat.config.ts:
+## License
 
-```ts
-import 'hardhat-local-networks-config-plugin';
-```
-
-## Required plugins
-
-This plugin does not require any extra plugin.
-
-## Tasks
-
-This plugin creates no additional tasks.
-
-## Environment extensions
-
-This plugin does not perform any environment extension.
-
-## Configuration
-
-This plugin extends the `HardhatUserConfig` object with an optional `localNetworksConfig` field.
-
-This is an example of how to set it:
-
-```js
-module.exports = {
-  localNetworksConfig: '~/.hardhat/networks.ts'
-}
-```
-
-In case a `localNetworksConfig` is not provided, the plugin will try to read it from `~/.hardhat/networks.json`.
-
-Note that both JS/TS and JSON formats are supported.
-
-## Usage
-
-The local configuration file should support the following interface, any other field will be simply ignored:
-
-```ts
-export interface LocalNetworksConfig {
-  networks?: NetworksUserConfig
-  defaultConfig?: NetworkUserConfig
-}
-```
-
-Where `NetworksUserConfig` and `NetworkUserConfig` are base types defined by Hardhat.
-
-In case there is a conflict between any of the local network configs, the default one, or the ones defined in your
-project, the following list of priorities will be enforced:
-
-1. Local network specific configuration (`localNetworksConfig`).
-2. Project network specific configuration.
-3. Default local network configuration (`~/.hardhat/networks.json`).
-
-A local configuration file could look as follows:
-
-```json
-{
-  "networks": {
-    "rinkeby": {
-      "gasMultiplier": 2,
-      "accounts": ["0x12..56","0xab..cd"],
-      "url": "https://rinkeby.infura.io/v3/<API_KEY>"
-    },
-    "mainnet": {
-      "accounts": ["0x12..56","0xab..cd"],
-      "url": "https://mainnet.infura.io/v3/<API_KEY>"
-    }
-  },
-  "defaultConfig": {
-    "gasPrice": "auto"
-  }
-}
-```
+MIT, unchanged from upstream. See `LICENSE`.
