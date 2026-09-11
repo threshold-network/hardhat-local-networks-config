@@ -1,3 +1,16 @@
+// Synchronized with the published npm tarball of
+// @keep-network/hardhat-local-networks-config 0.1.0-pre.4
+// (sha1 cc0c8ac1f5e30f33378e7451f696ab17d504ab86) — the only reliable source
+// of truth for what consumers actually ran; upstream git history diverges from
+// the published artifact. Copyright (c) 2019 Nomic Labs LLC. Licensed under
+// MIT — see ./LICENSE.
+//
+// Deliberate local deviations from the published tarball — only these two:
+//  (a) the local-only merge path now includes the home (~/.hardhat/networks.json)
+//      per-network override; upstream silently dropped it when a network was
+//      declared in BOTH the project-local and home configs;
+//  (b) the extendConfig callback is named and exported (applyLocalNetworksConfig)
+//      so consumer regression tests can exercise the merge logic directly.
 import fs from 'fs'
 import path from 'path'
 import { homedir } from 'os'
@@ -21,7 +34,10 @@ interface LocalNetworksConfigInternal extends LocalNetworksConfig {
   defaultConfig: NetworkUserConfig
 }
 
-extendConfig((hardhatConfig: HardhatConfig, userConfig: HardhatUserConfig): void => {
+export function applyLocalNetworksConfig(
+  hardhatConfig: HardhatConfig,
+  userConfig: HardhatUserConfig
+): void {
   const homeLocalNetworksConfig = readHomeNetworksConfig()
   const localNetworksConfig = readLocalNetworksConfig(hardhatConfig, userConfig)
 
@@ -42,6 +58,7 @@ extendConfig((hardhatConfig: HardhatConfig, userConfig: HardhatUserConfig): void
       hardhatConfig.networks[networkName] = (deepmerge.all([
         hardhatConfig.networks[networkName] || {},
         homeLocalNetworksConfig.defaultConfig,
+        homeLocalNetworksConfig.networks[networkName] || {}, // deviation (a): home per-network override was silently dropped here
         localNetworksConfig.defaultConfig,
         localNetworkConfig as object,
       ]) as NetworkConfig)
@@ -58,7 +75,9 @@ extendConfig((hardhatConfig: HardhatConfig, userConfig: HardhatUserConfig): void
       ]) as NetworkConfig)
     }
   })
-});
+}
+
+extendConfig(applyLocalNetworksConfig)
 
 export function readHomeNetworksConfig(): LocalNetworksConfigInternal {
   const configPath = getDefaultHomeLocalNetworksConfigPath()

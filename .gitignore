@@ -1,4 +1,6 @@
-/dist
+# dist/ is tracked deliberately: package entry points (main/types) resolve into
+# it and consumers install the fork as-is, so rebuilt output must never be
+# dropped from commits.
 
 # Logs
 logs
