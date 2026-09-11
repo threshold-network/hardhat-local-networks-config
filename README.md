@@ -1,9 +1,9 @@
 [![hardhat](https://hardhat.org/buidler-plugin-badge.svg?1)](https://hardhat.org)
-[![CI Status](https://github.com/keep-network/hardhat-local-networks-config/workflows/CI/badge.svg)](https://github.com/keep-network/hardhat-local-networks-config/actions)
+[![CI Status](https://github.com/facuspagnuolo/hardhat-local-networks-config-plugin/workflows/CI/badge.svg)](https://github.com/facuspagnuolo/hardhat-local-networks-config-plugin/actions)
 
 # hardhat-local-networks-config-plugin
 
-Allow loading network configs for Hardhat projects in home file 
+Allow loading network configs for Hardhat projects from external file.
 
 ## What
 
@@ -16,19 +16,19 @@ For example, you can keep your providers keys or private keys in a secured direc
 Install dependency from NPM:
 
 ```bash
-npm install @keep-network/hardhat-local-networks-config hardhat
+npm install hardhat-local-networks-config-plugin hardhat
 ```
 
 And add the following statement to your `hardhat.config.js`:
 
 ```js
-require('@keep-network/hardhat-local-networks-config')
+require('hardhat-local-networks-config-plugin')
 ```
 
 Or, if you are using TypeScript, add this to your hardhat.config.ts:
 
 ```ts
-import '@keep-network/hardhat-local-networks-config';
+import 'hardhat-local-networks-config-plugin';
 ```
 
 ## Required plugins
@@ -65,19 +65,19 @@ The local configuration file should support the following interface, any other f
 
 ```ts
 export interface LocalNetworksConfig {
-  networks?: NetworksConfig
-  defaultConfig?: NetworkConfig
+  networks?: NetworksUserConfig
+  defaultConfig?: NetworkUserConfig
 }
 ```
 
-Where `NetworksConfig` and `NetworkConfig` are based types defined by Hardhat.
+Where `NetworksUserConfig` and `NetworkUserConfig` are base types defined by Hardhat.
 
 In case there is a conflict between any of the local network configs, the default one, or the ones defined in your
 project, the following list of priorities will be enforced:
 
-1. Project network specific configuration
-2. Local network specific configuration
-3. Local default network configuration
+1. Local network specific configuration (`localNetworksConfig`).
+2. Project network specific configuration.
+3. Default local network configuration (`~/.hardhat/networks.json`).
 
 A local configuration file could look as follows:
 
@@ -99,8 +99,3 @@ A local configuration file could look as follows:
   }
 }
 ```
-
-## TypeScript support
-
-You need to add this to your `tsconfig.json`'s `files` array: 
-`"node_modules/@keep-network/hardhat-local-networks-config/src/type-extensions.d.ts"`
