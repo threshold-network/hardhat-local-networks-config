@@ -27,7 +27,7 @@ field naming the local config file to load:
 
 ```ts
 const config: HardhatUserConfig = {
-  localNetworksConfig: "~/.hardhat/networks.ts",
+  localNetworksConfig: "./.hardhat/networks.ts",
 }
 ```
 

@@ -18,8 +18,10 @@ jobs:
         run: yarn build
       - name: Verify committed dist/ matches a fresh build
         run: |
-          if ! git diff --exit-code --stat dist; then
-            echo "::error::dist/ is stale: rebuilding from src/ changed it. Run 'yarn build' and commit the result."
+          if [ -n "$(git status --porcelain dist)" ]; then
+            echo "::error::dist/ is stale: rebuilding from src/ changed or added files. Run 'yarn build' and commit the result."
+            git status --porcelain dist
+            git diff --stat dist
             exit 1
           fi
       - name: Test
