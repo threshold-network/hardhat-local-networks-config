@@ -131,6 +131,42 @@ against both consumers' actual configs before and after switching from
 the vendored copy to this package - byte-identical modulo Hardhat's own
 per-run `initialDate` timestamp.
 
+## Development dependencies
+
+The development environment uses Hardhat 2 and Mocha 11 on Node.js 20 or
+later. The root `resolutions` select patched versions where Hardhat, Mocha,
+Sentry, or solc still request an affected release line. These overrides are
+scoped to their parent packages; for example, Hardhat's Undici override does
+not replace the separate version used by native build tooling.
+
+The overrides cover archive extraction (`adm-zip`), HTTP transport (`undici`),
+UUID buffers (`uuid`), cookie validation (`cookie`), temporary files (`tmp`),
+and Mocha's diff and worker serialization libraries. Compatible updates to
+the remaining affected packages are recorded in `yarn.lock`.
+
+Validate dependency changes with:
+
+```sh
+yarn install --immutable
+yarn build
+git diff --exit-code -- dist
+yarn test
+yarn test --parallel --jobs 2
+yarn npm audit --all --recursive --no-deprecations
+```
+
+The compatibility tests exercise Hardhat's RPC and redirected download paths,
+its Windows compiler archive API, solc's temporary-file API, and Mocha's diff
+reporter. The parallel test run exercises Mocha's worker serialization.
+
+As of 2026-09-12, the remaining audit advisory is
+[GHSA-848j-6mx2-7j84](https://github.com/advisories/GHSA-848j-6mx2-7j84)
+in `elliptic@6.6.1`, pulled in through Hardhat's Ethers dependencies. No patched
+upstream release exists. The audit therefore still exits nonzero; the advisory
+is not suppressed. Remove the corresponding overrides when parent packages
+adopt patched ranges. These root-only development resolutions do not update
+the independently resolved dependency graphs of projects using this plugin.
+
 ## License
 
 MIT, unchanged from upstream. See `LICENSE`.

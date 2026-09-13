@@ -26,3 +26,5 @@ jobs:
           fi
       - name: Test
         run: yarn test
+      - name: Test worker serialization
+        run: yarn test --parallel --jobs 2
